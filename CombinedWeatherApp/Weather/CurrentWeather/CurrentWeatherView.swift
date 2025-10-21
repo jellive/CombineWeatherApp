@@ -39,7 +39,9 @@ struct CurrentWeatherView: View {
   var body: some View {
 ///    Text("Seems like a lovely day 😎")
     List(content: content)
-      .onAppear(perform: viewModel.refresh)
+      .task {
+        await viewModel.refresh()
+      }
       .navigationBarTitle(viewModel.city)
       .listStyle(GroupedListStyle())
   }

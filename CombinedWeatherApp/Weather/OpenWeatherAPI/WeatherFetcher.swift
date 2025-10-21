@@ -27,20 +27,19 @@
 /// THE SOFTWARE.
 
 import Foundation
-import Combine
 
 protocol WeatherFetchable {
   /// 프로토콜 선언. 프로토콜은 interface라 보면 됨.
-  
-  /// Publisher는 Just, Empty, AnyPublisher 등이 있으며, 시간이 지남에 따라 값의 시퀀스를 전달할 수 있다. event-driven임. RxSwift에는 비슷한 친구로 Observable가 있다.
-  /// AnyPublisher는 타입을 지운 Publisher이다.
-  func weeklyWeatherForecast (
+
+  /// async/await를 사용한 비동기 함수
+  /// throws를 통해 에러를 던질 수 있음
+  func weeklyWeatherForecast(
     forCity city: String
-  ) -> AnyPublisher<WeeklyForecastResponse, WeatherError>
-  
-  func currentWeatherForecast (
+  ) async throws -> WeeklyForecastResponse
+
+  func currentWeatherForecast(
     forCity city: String
-  ) -> AnyPublisher<CurrentWeatherForecastResponse, WeatherError>
+  ) async throws -> CurrentWeatherForecastResponse
 }
 
 
@@ -55,28 +54,27 @@ class WeatherFetcher {
 // MARK: - WeatherFetchable
 extension WeatherFetcher: WeatherFetchable {
   /// implement.
-  func weeklyWeatherForecast(forCity city: String) -> AnyPublisher<WeeklyForecastResponse, WeatherError> {
-    return forecast(with: makeWeeklyForecastComponents(withCity: city))
+  func weeklyWeatherForecast(forCity city: String) async throws -> WeeklyForecastResponse {
+    return try await forecast(with: makeWeeklyForecastComponents(withCity: city))
   }
-  
-  func currentWeatherForecast(forCity city: String) -> AnyPublisher<CurrentWeatherForecastResponse, WeatherError> {
-    return forecast(with: makeCurrentDayForecastComponents(withCity: city))
+
+  func currentWeatherForecast(forCity city: String) async throws -> CurrentWeatherForecastResponse {
+    return try await forecast(with: makeCurrentDayForecastComponents(withCity: city))
   }
-  
-  private func forecast<T> (with components: URLComponents) -> AnyPublisher<T, WeatherError> where T: Decodable {
+
+  private func forecast<T>(with components: URLComponents) async throws -> T where T: Decodable {
     guard let url = components.url else {
-      let error = WeatherError.network(description: "Couldn't create URL")
-      return Fail(error: error).eraseToAnyPublisher()
+      throw WeatherError.network(description: "Couldn't create URL")
     }
-    
-    return session.dataTaskPublisher(for: URLRequest(url: url))
-      .mapError { error in
-        .network(description: error.localizedDescription)
-      }
-      .flatMap(maxPublishers: .max(1)) {pair in
-        decode(pair.data)
-      }
-      .eraseToAnyPublisher()
+
+    do {
+      let (data, _) = try await session.data(for: URLRequest(url: url))
+      return try decode(data)
+    } catch let error as WeatherError {
+      throw error
+    } catch {
+      throw WeatherError.network(description: error.localizedDescription)
+    }
   }
 }
 
