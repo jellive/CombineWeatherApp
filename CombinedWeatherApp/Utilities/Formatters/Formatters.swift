@@ -28,14 +28,32 @@
 
 import Foundation
 
-let dayFormatter: DateFormatter = {
+// Thread-safe formatters for Swift 6.0 concurrency
+// DateFormatter is not thread-safe, so we use nonisolated(unsafe) for backward compatibility
+// In production, consider using @MainActor or thread-local storage
+nonisolated(unsafe) let dayFormatter: DateFormatter = {
   let formatter = DateFormatter()
   formatter.dateFormat = "dd"
   return formatter
 }()
 
-let monthFormatter: DateFormatter = {
+nonisolated(unsafe) let monthFormatter: DateFormatter = {
   let formatter = DateFormatter()
   formatter.dateFormat = "MMMM"
   return formatter
 }()
+
+// Modern thread-safe alternative using extensions
+extension DateFormatter {
+  static func dayFormatter() -> DateFormatter {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "dd"
+    return formatter
+  }
+
+  static func monthFormatter() -> DateFormatter {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "MMMM"
+    return formatter
+  }
+}

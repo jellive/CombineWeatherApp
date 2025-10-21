@@ -28,7 +28,7 @@
 
 import Foundation
 
-enum WeatherError: Error {
+enum WeatherError: Error, Sendable {
   case parsing(description: String)
   case network(description: String)
 }

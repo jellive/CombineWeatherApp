@@ -29,35 +29,35 @@
 import Foundation
 import SwiftUI
 
-struct DailyWeatherRowViewModel: Identifiable {
+struct DailyWeatherRowViewModel: Identifiable, Sendable {
   private let item: WeeklyForecastResponse.Item
-  
+
   var id: String {
     return day
   }
-  
+
   var day: String {
     return dayFormatter.string(from: item.date)
   }
-  
+
   var month: String {
     return monthFormatter.string(from: item.date)
   }
-  
+
   var temperature: String {
     return String(format: "%.1f", item.main.temp)
   }
-  
+
   var title: String {
     guard let title = item.weather.first?.main.rawValue else { return "" }
     return title
   }
-  
+
   var fullDescription: String {
     guard let description = item.weather.first?.weatherDescription else { return "" }
     return description
   }
-  
+
   init(item: WeeklyForecastResponse.Item) {
     self.item = item
   }

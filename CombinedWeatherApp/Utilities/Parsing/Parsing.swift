@@ -32,11 +32,23 @@ import Combine
 func decode<T: Decodable>(_ data: Data) -> AnyPublisher<T, WeatherError> {
   let decoder = JSONDecoder()
   decoder.dateDecodingStrategy = .secondsSince1970
-  
+
   return Just(data)
     .decode(type: T.self, decoder: decoder)
     .mapError { error in
       .parsing(description: error.localizedDescription)
     }
     .eraseToAnyPublisher()
+}
+
+// Modern async/await version for Swift 6.0
+func decode<T: Decodable & Sendable>(_ data: Data) async throws -> T {
+  let decoder = JSONDecoder()
+  decoder.dateDecodingStrategy = .secondsSince1970
+
+  do {
+    return try decoder.decode(T.self, from: data)
+  } catch {
+    throw WeatherError.parsing(description: error.localizedDescription)
+  }
 }

@@ -28,40 +28,40 @@
 
 import Foundation
 
-struct WeeklyForecastResponse: Codable {
+struct WeeklyForecastResponse: Codable, Sendable {
   let list: [Item]
-  
-  struct Item: Codable {
+
+  struct Item: Codable, Sendable {
     let date: Date
     let main: MainClass
     let weather: [Weather]
-    
+
     enum CodingKeys: String, CodingKey {
       case date = "dt"
       case main
       case weather
     }
   }
-  
-  struct MainClass: Codable {
+
+  struct MainClass: Codable, Sendable {
     let temp: Double
   }
-  
-  struct Weather: Codable {
+
+  struct Weather: Codable, Sendable {
     let main: MainEnum
     let weatherDescription: String
-    
+
     enum CodingKeys: String, CodingKey {
       case main
       case weatherDescription = "description"
     }
   }
-  
-  enum MainEnum: String, Codable {
+
+  enum MainEnum: String, Codable, Sendable {
     case clear = "Clear"
     case clouds = "Clouds"
     case rain = "Rain"
-    
+
     case snow = "Snow"
     case drizzle = "Drizzle"
     case thunderstorm = "ThunderStorm"
@@ -77,16 +77,16 @@ struct WeeklyForecastResponse: Codable {
   }
 }
 
-struct CurrentWeatherForecastResponse: Decodable {
+struct CurrentWeatherForecastResponse: Decodable, Sendable {
   let coord: Coord
   let main: Main
-  
-  struct Main: Codable {
+
+  struct Main: Codable, Sendable {
     let temperature: Double
     let humidity: Int
     let maxTemperature: Double
     let minTemperature: Double
-    
+
     enum CodingKeys: String, CodingKey {
       case temperature = "temp"
       case humidity
@@ -94,8 +94,8 @@ struct CurrentWeatherForecastResponse: Decodable {
       case minTemperature = "temp_min"
     }
   }
-  
-  struct Coord: Codable {
+
+  struct Coord: Codable, Sendable {
     let lon: Double
     let lat: Double
   }
